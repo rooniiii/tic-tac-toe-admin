@@ -113,6 +113,19 @@ class _SessionSettingsScreenState extends State<SessionSettingsScreen> {
     );
   }
 
+  /// "1 day" / "14 days"; [unit] is given in plural ("days", "min").
+  static String _plural(int value, String unit) =>
+      value == 1 && unit.endsWith('s')
+          ? '1 ${unit.substring(0, unit.length - 1)}'
+          : '$value $unit';
+
+  bool _isDefault(SessionSettings d) {
+    const s = SessionSettings.defaults;
+    return d.playerIdleDays == s.playerIdleDays &&
+        d.playerMaxAgeDays == s.playerMaxAgeDays &&
+        d.adminIdleMinutes == s.adminIdleMinutes;
+  }
+
   Widget _slider({
     required String label,
     required int value,
@@ -125,7 +138,7 @@ class _SessionSettingsScreenState extends State<SessionSettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '$label: $value $unit',
+          '$label: ${_plural(value, unit)}',
           style: const TextStyle(color: Colors.white),
         ),
         Slider(
@@ -133,8 +146,8 @@ class _SessionSettingsScreenState extends State<SessionSettingsScreen> {
           min: min.toDouble(),
           max: max.toDouble(),
           divisions: max - min,
-          label: '$value $unit',
-          semanticFormatterCallback: (v) => '${v.round()} $unit',
+          label: _plural(value, unit),
+          semanticFormatterCallback: (v) => _plural(v.round(), unit),
           onChanged: _saving ? null : (v) => onChanged(v.round()),
         ),
       ],
@@ -223,35 +236,56 @@ class _SessionSettingsScreenState extends State<SessionSettingsScreen> {
                   ),
                 ],
               ),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                alignment: WrapAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: _saving
-                        ? null
-                        : () => setState(() => _draft = SessionSettings(
-                              playerIdleDays: s.playerIdleDays,
-                              playerMaxAgeDays: s.playerMaxAgeDays,
-                              adminIdleMinutes: s.adminIdleMinutes,
-                            )),
-                    child: Text(
-                      'Defaults (${s.playerIdleDays} d / '
-                      '${s.playerMaxAgeDays} d / ${s.adminIdleMinutes} min)',
-                    ),
+              // Reset only moves the sliders; nothing changes until SAVE.
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _saving || _isDefault(d)
+                      ? null
+                      : () => setState(() => _draft = SessionSettings(
+                            playerIdleDays: s.playerIdleDays,
+                            playerMaxAgeDays: s.playerMaxAgeDays,
+                            adminIdleMinutes: s.adminIdleMinutes,
+                          )),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.neonCyan,
+                    side: const BorderSide(color: AppTheme.neonCyan),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  ElevatedButton(
-                    onPressed: _saving || !_dirty ? null : _save,
-                    child: _saving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('SAVE'),
+                  icon: const Icon(Icons.restart_alt),
+                  label: const Text('RESET TO DEFAULTS'),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Defaults: players ${s.playerIdleDays} days inactive / '
+                '${s.playerMaxAgeDays} days max • admins '
+                '${s.adminIdleMinutes} min',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
+              const SizedBox(height: 16),
+              if (_dirty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'You have unsaved changes. Press SAVE to apply them.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppTheme.neonYellow, fontSize: 12),
                   ),
-                ],
+                ),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _saving || !_dirty ? null : _save,
+                  child: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('SAVE'),
+                ),
               ),
             ],
           );
