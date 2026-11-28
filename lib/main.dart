@@ -10,6 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
 import 'models/session_settings.dart';
 import 'screen/session_settings_screen.dart';
+import 'services/admin_session_store.dart';
 import 'services/session_settings_service.dart';
 import 'screen/admin_login_screen.dart';
 import 'screen/dashboard_screen.dart';
@@ -85,12 +86,38 @@ class _AdminAppRootState extends State<AdminAppRoot> {
               return false;
             }
 
+            // The app may have been closed for longer than the inactivity
+            // limit: the saved login must not be reused then.
+            if (await AdminSessionStore.instance.isExpired()) {
+              await _logout(expired: true);
+              return false;
+            }
+
+            unawaited(AdminSessionStore.instance.recordActivity(force: true));
             return true;
           } catch (e) {
             debugPrint('Admin session verification error: $e');
             return false;
           }
         });
+  }
+
+  Future<void> _logout({bool expired = false}) async {
+    await AdminSessionStore.instance.clear();
+    await FirebaseAuth.instance.signOut();
+    if (expired) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Your admin session expired because of inactivity. '
+              'Please log in again.',
+            ),
+          ),
+        );
+      });
+    }
   }
 
   @override
@@ -110,11 +137,7 @@ class _AdminAppRootState extends State<AdminAppRoot> {
         }
 
         if (snapshot.data == true) {
-          return AdminNavigationShell(
-            onLogout: () async {
-              await FirebaseAuth.instance.signOut();
-            },
-          );
+          return AdminNavigationShell(onLogout: _logout);
         }
 
         return AdminLoginScreen(
@@ -164,6 +187,9 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
       (settings) {
         if (settings.adminIdleTimeout == _idleTimeout) return;
         _idleTimeout = settings.adminIdleTimeout;
+        unawaited(
+          AdminSessionStore.instance.cacheIdleMinutes(settings.adminIdleMinutes),
+        );
         // Restart the timer with the new limit, counted from last activity.
         final elapsed = DateTime.now().difference(_lastActivity);
         _idleTimer?.cancel();
@@ -200,12 +226,19 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
 
   void _resetIdleTimer() {
     _lastActivity = DateTime.now();
+    unawaited(AdminSessionStore.instance.recordActivity());
     _idleTimer?.cancel();
     _idleTimer = Timer(_idleTimeout, _onIdleTimeout);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Save the real last-activity time before the app may be killed.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      unawaited(AdminSessionStore.instance.saveActivityTime(_lastActivity));
+    }
     // Timers do not run reliably in the background: check on resume.
     if (state == AppLifecycleState.resumed &&
         DateTime.now().difference(_lastActivity) >= _idleTimeout) {

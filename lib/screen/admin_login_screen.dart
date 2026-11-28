@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../services/admin_session_store.dart';
 import '../services/admin_service.dart';
 
 class AdminLoginScreen extends StatefulWidget {
@@ -134,6 +135,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     });
 
     try {
+      // A new login starts a fresh inactivity period.
+      await AdminSessionStore.instance.clear();
       await _adminService.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
@@ -698,4 +701,4 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       ),
     );
   }
-}
+}
