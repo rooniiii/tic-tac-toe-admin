@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -29,6 +31,15 @@ Future<void> main() async {
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Firebase App Check: release builds prove they are the real app
+  // (Play Integrity). Debug builds use the debug provider; register the
+  // debug token printed in logcat in the Firebase Console.
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kReleaseMode
+        ? const AndroidPlayIntegrityProvider()
+        : const AndroidDebugProvider(),
   );
 
   runApp(const NeonXOAdminApp());
@@ -356,4 +367,4 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
       },
     );
   }
-}
+}

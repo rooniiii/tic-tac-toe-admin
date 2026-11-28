@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../security/secure_prefs.dart';
 
 import '../models/session_settings.dart';
 
@@ -33,7 +33,7 @@ class AdminSessionStore {
   Future<void> saveActivityTime(DateTime time) async {
     _lastSaved = time;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SecurePrefs.getInstance();
       await prefs.setInt(_lastActivityKey, time.millisecondsSinceEpoch);
     } catch (_) {}
   }
@@ -41,7 +41,7 @@ class AdminSessionStore {
   /// Remembers the limit so it is known at start-up, even offline.
   Future<void> cacheIdleMinutes(int minutes) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SecurePrefs.getInstance();
       await prefs.setInt(_idleMinutesKey, minutes);
     } catch (_) {}
   }
@@ -50,7 +50,7 @@ class AdminSessionStore {
   Future<void> clear() async {
     _lastSaved = null;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SecurePrefs.getInstance();
       await prefs.remove(_lastActivityKey);
     } catch (_) {}
   }
@@ -70,7 +70,7 @@ class AdminSessionStore {
     } catch (_) {}
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SecurePrefs.getInstance();
       final cached = prefs.getInt(_idleMinutesKey);
       if (cached != null) {
         return Duration(
@@ -87,7 +87,7 @@ class AdminSessionStore {
   /// A login without a saved activity time (fresh login) is never expired.
   Future<bool> isExpired() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await SecurePrefs.getInstance();
       final millis = prefs.getInt(_lastActivityKey);
       if (millis == null) return false;
       final last = DateTime.fromMillisecondsSinceEpoch(millis);
