@@ -257,6 +257,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
     required IconData icon,
     required String? errorText,
     required ValueChanged<String> onChanged,
+    required String tooltip,
     bool isPassword = false,
   }) {
     final hasError = errorText != null;
@@ -287,78 +288,83 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
               ),
             ],
           ),
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            obscureText: isPassword ? _obscurePassword : false,
-            enableSuggestions: !isPassword,
-            autocorrect: !isPassword,
-            keyboardType: isPassword
-                ? TextInputType.text
-                : TextInputType.emailAddress,
-            // Email shows a live "12/254" counter; password has no limit.
-            maxLength: isPassword ? null : AdminService.maxEmailLength,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-            ),
-            onChanged: onChanged,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: const TextStyle(
-                color: Colors.white38,
-                fontSize: 14,
+          child: Tooltip(
+            message: tooltip,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              obscureText: isPassword ? _obscurePassword : false,
+              enableSuggestions: !isPassword,
+              autocorrect: !isPassword,
+              keyboardType: isPassword
+                  ? TextInputType.text
+                  : TextInputType.emailAddress,
+              // Email shows a live "12/254" counter; password has no limit.
+              maxLength: isPassword ? null : AdminService.maxEmailLength,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
               ),
-              counterStyle: const TextStyle(
-                color: Colors.white54,
-                fontSize: 11,
-              ),
-              prefixIcon: Icon(
-                icon,
-                color: _cyanColor,
-                size: 21,
-              ),
-              suffixIcon: isPassword
-                  ? IconButton(
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_off
-                      : Icons.visibility,
-                  color: _pinkColor,
+              onChanged: onChanged,
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(
+                  color: Colors.white38,
+                  fontSize: 14,
                 ),
-              )
-                  : null,
-              filled: true,
-              fillColor: _cardColor,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 18,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(
-                  color: hasError
-                      ? Colors.redAccent
-                      : _purpleColor.withValues(alpha: 0.55),
-                  width: 1.2,
+                counterStyle: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 11,
                 ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
+                prefixIcon: Icon(
+                  icon,
                   color: _cyanColor,
-                  width: 1.8,
+                  size: 21,
                 ),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(
-                  color: Colors.redAccent,
+                suffixIcon: isPassword
+                    ? IconButton(
+                  tooltip:
+                      _obscurePassword ? 'Show password' : 'Hide password',
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off
+                        : Icons.visibility,
+                    color: _pinkColor,
+                  ),
+                )
+                    : null,
+                filled: true,
+                fillColor: _cardColor,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 18,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color: hasError
+                        ? Colors.redAccent
+                        : _purpleColor.withValues(alpha: 0.55),
+                    width: 1.2,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: _cyanColor,
+                    width: 1.8,
+                  ),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: Colors.redAccent,
+                  ),
                 ),
               ),
             ),
@@ -561,6 +567,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             controller: _emailController,
                             focusNode: _emailFocusNode,
                             icon: Icons.email_outlined,
+                            tooltip: 'Enter the email of your admin account',
                             errorText: _emailError,
                             onChanged: _onEmailChanged,
                           ),
@@ -573,6 +580,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                             controller: _passwordController,
                             focusNode: _passwordFocusNode,
                             icon: Icons.lock_outline,
+                            tooltip: 'Enter your admin password',
                             errorText: _passwordError,
                             onChanged: _onPasswordChanged,
                             isPassword: true,
@@ -582,20 +590,23 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
                           Align(
                             alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed:
-                              _isLoading ? null : _forgotPassword,
-                              child: const Text(
-                                'Forgot Password?',
-                                style: TextStyle(
-                                  color: _cyanColor,
-                                  fontWeight: FontWeight.w600,
-                                  shadows: [
-                                    Shadow(
-                                      color: _cyanColor,
-                                      blurRadius: 8,
-                                    ),
-                                  ],
+                            child: Tooltip(
+                              message: 'Send a password reset link to your admin email',
+                              child: TextButton(
+                                onPressed:
+                                _isLoading ? null : _forgotPassword,
+                                child: const Text(
+                                  'Forgot Password?',
+                                  style: TextStyle(
+                                    color: _cyanColor,
+                                    fontWeight: FontWeight.w600,
+                                    shadows: [
+                                      Shadow(
+                                        color: _cyanColor,
+                                        blurRadius: 8,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -628,40 +639,43 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                   ),
                                 ],
                               ),
-                              child: ElevatedButton(
-                                onPressed: _isLoading ? null : _login,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.transparent,
-                                  disabledBackgroundColor: Colors.white12,
-                                  shadowColor: Colors.transparent,
-                                  foregroundColor: _backgroundColor,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
+                              child: Tooltip(
+                                message: 'Log in to the admin dashboard',
+                                child: ElevatedButton(
+                                  onPressed: _isLoading ? null : _login,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    disabledBackgroundColor: Colors.white12,
+                                    shadowColor: Colors.transparent,
+                                    foregroundColor: _backgroundColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    elevation: 0,
                                   ),
-                                  elevation: 0,
-                                ),
-                                child: _isLoading
-                                    ? const SizedBox(
-                                  height: 23,
-                                  width: 23,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2.5,
-                                  ),
-                                )
-                                    : const Text(
-                                  'ADMIN LOGIN',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 2,
-                                    shadows: [
-                                      Shadow(
-                                        color: _cyanColor,
-                                        blurRadius: 10,
-                                      ),
-                                    ],
+                                  child: _isLoading
+                                      ? const SizedBox(
+                                    height: 23,
+                                    width: 23,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
+                                      : const Text(
+                                    'ADMIN LOGIN',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 2,
+                                      shadows: [
+                                        Shadow(
+                                          color: _cyanColor,
+                                          blurRadius: 10,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),

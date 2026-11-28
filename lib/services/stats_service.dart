@@ -139,8 +139,4 @@ class StatsService {
     return doc.data();
   }
 
-  Future<int> getTotalPlayers() async {
-    final snapshot = await _playerStats.count().get();
-    return snapshot.count ?? 0;
-  }
 }

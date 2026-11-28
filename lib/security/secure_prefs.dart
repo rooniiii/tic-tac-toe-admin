@@ -92,34 +92,12 @@ class SecurePrefs {
     return write.then((_) => true);
   }
 
-  String? getString(String key) {
-    final value = _values[key];
-    return value is String ? value : null;
-  }
-
   int? getInt(String key) {
     final value = _values[key];
     return value is int ? value : null;
   }
 
-  bool? getBool(String key) {
-    final value = _values[key];
-    return value is bool ? value : null;
-  }
-
-  bool containsKey(String key) => _values.containsKey(key);
-
-  Future<bool> setString(String key, String value) {
-    _values[key] = value;
-    return _persist();
-  }
-
   Future<bool> setInt(String key, int value) {
-    _values[key] = value;
-    return _persist();
-  }
-
-  Future<bool> setBool(String key, bool value) {
     _values[key] = value;
     return _persist();
   }

@@ -40,9 +40,4 @@ class GameService {
     };
   }
 
-  // Get total number of games
-  Future<int> getTotalGames() async {
-    final snapshot = await _games.count().get();
-    return snapshot.count ?? 0;
-  }
 }

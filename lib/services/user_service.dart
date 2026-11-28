@@ -101,22 +101,6 @@ class UserService {
     );
   }
 
-  Future<UserModel?> getUserById(String uid) async {
-    final results = await Future.wait([
-      _users.doc(uid).get(),
-      _playerStats.doc(uid).get(),
-    ]);
-
-    final userDoc = results[0];
-    final statsDoc = results[1];
-
-    if (!userDoc.exists || userDoc.data() == null) {
-      return null;
-    }
-
-    return _buildUser(uid, userDoc.data()!, statsDoc.data());
-  }
-
   /// Admins can only change the display name here. Email and phone are
   /// tied to the player's login and their offline profile in the game, so
   /// changing them from the Admin Panel would break the player's sign-in.
