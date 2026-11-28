@@ -50,6 +50,10 @@ class AdminDrawer extends StatelessWidget {
       title: 'Advertisements',
       icon: Icons.campaign_rounded,
     ),
+    _MenuItem(
+      title: 'Session Settings',
+      icon: Icons.timer_rounded,
+    ),
   ];
 
   Widget _buildContent(BuildContext context) {

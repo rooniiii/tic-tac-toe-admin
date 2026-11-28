@@ -8,6 +8,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'firebase_options.dart';
+import 'models/session_settings.dart';
+import 'screen/session_settings_screen.dart';
+import 'services/session_settings_service.dart';
 import 'screen/admin_login_screen.dart';
 import 'screen/dashboard_screen.dart';
 import 'screen/userscreen.dart';
@@ -140,8 +143,10 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
   int _selectedIndex = 0;
 
   /// Admin sessions end automatically after this much inactivity, so an
-  /// unattended phone does not stay logged in to the admin panel.
-  static const Duration _idleTimeout = Duration(minutes: 15);
+  /// unattended phone does not stay logged in to the admin panel. Set by
+  /// admins in Session Settings (default 15 minutes).
+  Duration _idleTimeout = SessionSettings.defaults.adminIdleTimeout;
+  StreamSubscription<SessionSettings>? _settingsSub;
 
   Timer? _idleTimer;
   DateTime _lastActivity = DateTime.now();
@@ -155,6 +160,21 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
     GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
     HardwareKeyboard.instance.addHandler(_onKey);
     _resetIdleTimer();
+    _settingsSub = SessionSettingsService().watch().listen(
+      (settings) {
+        if (settings.adminIdleTimeout == _idleTimeout) return;
+        _idleTimeout = settings.adminIdleTimeout;
+        // Restart the timer with the new limit, counted from last activity.
+        final elapsed = DateTime.now().difference(_lastActivity);
+        _idleTimer?.cancel();
+        if (elapsed >= _idleTimeout) {
+          _onIdleTimeout();
+        } else {
+          _idleTimer = Timer(_idleTimeout - elapsed, _onIdleTimeout);
+        }
+      },
+      onError: (_) {}, // keep the current limit if settings cannot load
+    );
   }
 
   @override
@@ -163,6 +183,7 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
     HardwareKeyboard.instance.removeHandler(_onKey);
     _idleTimer?.cancel();
+    _settingsSub?.cancel();
     super.dispose();
   }
 
@@ -196,8 +217,10 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
     if (!mounted) return;
     _idleTimer?.cancel();
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(
-        content: Text('Signed out after 15 minutes of inactivity.'),
+      SnackBar(
+        content: Text(
+          'Signed out after ${_idleTimeout.inMinutes} minutes of inactivity.',
+        ),
       ),
     );
     widget.onLogout();
@@ -212,6 +235,7 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
     'Manage Admins',
     'Activity Log',
     'Advertisements',
+    'Session Settings',
   ];
 
   Widget _getSelectedScreen() {
@@ -232,6 +256,8 @@ class _AdminNavigationShellState extends State<AdminNavigationShell>
         return const ActivityLogScreen();
       case 7:
         return const AdsScreen();
+      case 8:
+        return const SessionSettingsScreen();
       default:
         return DashboardScreen(onLogout: widget.onLogout);
     }

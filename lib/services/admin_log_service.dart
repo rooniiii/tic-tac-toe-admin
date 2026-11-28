@@ -22,7 +22,9 @@ enum AdminAction {
   adUpdated('Edited ad', Icons.edit, AppTheme.neonYellow),
   adActivated('Activated ad', Icons.play_circle, Colors.greenAccent),
   adDeactivated('Paused ad', Icons.pause_circle, AppTheme.neonPink),
-  adDeleted('Deleted ad', Icons.delete_forever, Colors.redAccent);
+  adDeleted('Deleted ad', Icons.delete_forever, Colors.redAccent),
+  sessionSettingsChanged(
+      'Changed session timeouts', Icons.timer, AppTheme.neonYellow);
 
   final String label;
   final IconData icon;

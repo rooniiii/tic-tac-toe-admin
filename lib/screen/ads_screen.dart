@@ -650,16 +650,23 @@ class _AdFormDialogState extends State<_AdFormDialog> {
                 children: [
                   const Icon(Icons.timer_outlined, color: AppTheme.neonYellow),
                   const SizedBox(width: 8),
-                  Text(
-                    'Countdown: $_seconds seconds',
-                    style: const TextStyle(color: Colors.white),
+                  // Expanded lets the label shrink/wrap on narrow phones
+                  // instead of overflowing next to the reset button.
+                  Expanded(
+                    child: Text(
+                      'Countdown: $_seconds s',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   ),
-                  const Spacer(),
                   if (_seconds != AdModel.defaultCountdown)
                     TextButton(
                       onPressed: () =>
                           setState(() => _seconds = AdModel.defaultCountdown),
-                      child: const Text('Reset to 15'),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 36),
+                      ),
+                      child: Text('Reset (${AdModel.defaultCountdown})'),
                     ),
                 ],
               ),
