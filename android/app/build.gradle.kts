@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.neon_xo_admin"
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "28.2.13676358"
     compileSdk = 36
 
     compileOptions {
